@@ -1,0 +1,146 @@
+vamos criar um site para inscrição em uma corrida
+
+vamos hospedar no GitHub repositório: https://github.com/esusriomaria-netizen/corrida-janeiro-branco
+
+banco de dados no fire base(me guie nas etapas)[pra começar faz local depois vamos fazer mais tranquilo pra não sobrecarregar essa primeira parte
+
+vamos usar express, vite, bootstrap, mobilefirst
+
+inspiração de designer https://weblium.com/templates/demo/sport-clothes-website-design-266
+
+vamos usar o azul como cor de destaque
+
+a pagina principal deve apresentar a logo e dois botões inscrever-se e consultar inscrição
+
+um terceiro botão que vai levar para a pagina com as informações do evento
+
+proximo ao botão de categoria dever ter um link para uma pagina com a explicação de cada categoria
+
+coloque imagens provisórias e passe o tamanho das imagens para que eu providencie
+
+Criar uma rota para a administração pode ser /adm
+
+
+[PAGINA DE INSCRIÇÃO]
+
+O usuário clica em inscrever-se
+na pagina de inscrição os campos estão desabilitados somente o de categoria aparece ativo acima do campo de categoria 
+um aviso com link para pagina de informações das categorias; "para ver informações da categoria clique aqui."
+
+apos selecionar a categoria libera as outras opções todos os campos são obrigatórios
+
+apos preenchidos todos os dados ativa o botao inscrever-se caso ainda tenha dados para preencher coloca um texto em vermelho proximo ao botão avisando
+
+apos clicar no botão para se inscrever mostrar o texto [AVISO SOBRE A ESCOLHA DA CATEGORIA] com o botão confirmar inativo e uma caixa bem visível de estou ciente para marcar depois de marcada ativa o botão de confirmação
+
+inscrição confirmada o sistema gera o numero de inscrição começando em 001 [tem que ter uma sistema pra impedir inscrições com mesmo numero]
+
+e gera um pdf com um card com nome e numero de inscrição logo da corrida data da corrida, cada pdf deve ter uma pagina com dois cards
+
+apos tudo isso leva o usuário para a pagina de informações
+
+vamos pular os números 13 e 22 das inscrições nos dados gerados depois vamos so deixar em branco [LEBRAR DISSO PORQUE DEPOIS VAMOS PRECISAR DA LISTA DOS 100 PRIMEIROS INSCRITOS]
+
+NO BACK-END salva os dados do cidadão inscrito dados usados no momento da inscrição mais o numero da inscrição
+
+[PAGINA DE CONSULTAR INSCRIÇÕES]
+
+pagina mais simples com campo para colocar o cpf e um botão de consultar
+
+apos consultar aparece os dados um botão para imprimir o comprovante [o mesmo pdf gerado na hora da inscrição deve ser gerado aqui(gerado porque não vamos salvar cada pdf para economizar espaço)]
+
+um botão de edição a edição leva para uma pagina como a de inscrição com o cpf bloqueado para edição(se der para usar a mesma pagina de inscrição a gente usa) ao terminar a edição retorna para a pagina de consulta ja carregada com aquele cpf editado o numero de inscrição não muda na edição 
+
+NO BACK-END atualiza as informações
+
+[PAGINA DE INFORMAÇÕES]
+
+aqui exibe as informações [INFORMAÇÇOES DO EVENTO], [DESCRIMINAÇÃO DAS CATEGORIAS]
+
+botão de inscrição e consultar inscrição
+
+mais tarde vamos adicionar uma visualização 3d simples do percurso
+
+por ultimo na pagina informações interessantes como idade da pessoa mais velha inscrita do mais novo também
+quantidade de homens e de mulheres inscritos total de crianças
+
+[PAGINA ADM]
+
+EXIGE LOGIN
+vai ser um login único que permita acessos simultâneos
+
+a pagina permite ver na tela e também gerar um pdf com a relação dos inscritos
+consultar uma inscrição especifica, imprimir o comprovante e excluir uma inscrição
+
+verificar inscrições que estão fora da faixa das categorias
+
+
+
+
+
+
+----------------------------------------------------------------------------------------------------------------
+
+[DADOS PARA INSCRIÇÃO]
+CATEGORIA:(DROP DOWN COM AS CATEGORIAS: LIVRE, MASTER, MASTER ELITE, KIDS)
+(LIBERAR AS OPÇÕES A BAIXO SOMENTE APOS SELEÇÃO DA CATEGORIA PARA QUE A SELEÇÃO DE CATEGORIA NÃO PASSE BATIDO
+NOME:
+CPF:
+CONTATO(celular):
+DATA DE NASCIMENTO:
+SEXO:(RADIO BUTTON FEMININO E MASCULINO)
+
+no caso de categoria kids mudas o campos para
+
+NOME:
+CPF DO INSCRITO:
+DATA DE NASCIMENTO:NÃO ACEITAR DATAS QUE A IDADE ULTRAPASSE 12 ANOS
+
+ADULTO RESPONSAVEL:
+CPF DO RESPONSAVEL:
+CONTATO(celular):
+
+SEXO:(RADIO BUTTON FEMININO E MASCULINO)
+
+
+
+----------------------------------------------------------------------------------------------------------------
+
+[INFORMAÇÇOES DO EVENTO]
+
+CORRIDA JANEIRO BRANCO 3º EDIÇÃO
+
+DATA DO EVENTO(dia da corrida): 24/01/2027
+DATA DE INICIO DAS INSCRIÇÕES: 04/01/2027
+DATA DE ENCERRAMENTO DAS INSCRIÇÕES: 20/01/2027
+LOCAL: LAGO MUNICIPAL
+HORARIO DE INICIO: 06:00
+TAMANHO DO PERCURSO: 5 KM
+REALIZAÇÃO: PREFEITURA MUNICIPAL E SECRETARIA MUNICIPAL DE SAUDE
+
+----------------------------------------------------------------------------------------------------------------
+
+[DESCRIMINAÇÃO DAS CATEGORIAS]
+
+Categorias da Prova
+
+Escolha a opção que mais combina com o seu perfil e objetivo na corrida.
+LIVRE (Masculino e Feminino)
+• Perfil indicado: Corredores de qualquer idade que buscam superação pessoal, qualidade de vida ou apenas curtir a experiência do percurso.
+• Como funciona: Nossa categoria mais aberta e democrática, ideal para amadores, iniciantes ou quem corre por hobby sem a pressão da disputa profissional.
+MASTER (Masculino e Feminino)
+• Perfil indicado: Atletas com 40 anos ou mais que desejam competir de igual para igual com corredores da mesma faixa etária.
+• Como funciona: Perfeita para valorizar a experiência e o ritmo dos corredores veteranos, seja qual for o nível de treino. (Nota: atletas acima de 40 anos também têm a liberdade de se inscrever na Livre ou Elite, se preferirem).
+ELITE (Masculino e Feminino)
+• Perfil indicado: Atletas profissionais, experientes ou que treinam em alto rendimento com foco em performance, ritmo forte e disputa direta pelo pódio geral.
+• Como funciona: Aberta para quem se identifica com o nível competitivo e quer testar seus limites entre os mais rápidos (não é obrigatório comprovar histórico em outras provas).
+KIDS (Exclusiva para crianças de até 12 anos)
+• Como funciona: Voltada para os pequenos darem os primeiros passos no esporte de forma leve, segura e divertida, com foco total na participação, incentivo à atividade física e integração da família.
+
+----------------------------------------------------------------------------------------------------------------
+
+[AVISO SOBRE A ESCOLHA DA CATEGORIA]
+
+Nota sobre a escolha da categoria:
+A escolha da categoria é livre e de inteira responsabilidade do participante (ou de seu responsável legal, no caso da categoria Kids). Recomendamos que você avalie seu condicionamento físico atual antes de se inscrever. [negrito]Para a segurança de todos, o evento contará com equipe de suporte e atendimento de emergência no local durante todo o percurso para agir prontamente caso ocorra qualquer intercorrência.[/negrito] Ainda assim, a organização não se responsabiliza por eventuais desgastes, lesões ou problemas decorrentes da escolha inadequada do nível competitivo ou do esforço físico do atleta.
+

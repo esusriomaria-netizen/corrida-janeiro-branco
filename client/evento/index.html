@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informações do evento · 3ª Corrida Janeiro Branco</title>
+  <meta name="theme-color" content="#0b1f4b">
+  <link rel="icon" type="image/png" href="/img/logo-sm.png">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- IMAGEM: evento-banner.jpg — 1920 x 800 px -->
+    <header class="banner-pagina" style="background-image: url('/img/evento-banner.jpg')">
+      <div class="container">
+        <span class="eyebrow">3ª Edição</span>
+        <h1 class="mt-2 mb-3">Corrida<br>Janeiro Branco</h1>
+        <div id="status" class="mb-4"></div>
+        <div class="d-grid d-sm-flex gap-2">
+          <a href="/inscricao" class="btn btn-primary btn-cta"><i class="bi bi-pencil-square"></i>Inscrever-se</a>
+          <a href="/consulta" class="btn btn-light btn-cta"><i class="bi bi-search"></i>Consultar inscrição</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="secao">
+      <div class="container">
+        <span class="eyebrow">Informações do evento</span>
+        <h2 class="titulo-secao mt-2 mb-4">Anote na <span>agenda</span></h2>
+        <div class="row g-3" id="info"></div>
+      </div>
+    </section>
+
+    <section class="secao secao-clara" id="categorias-secao">
+      <div class="container">
+        <span class="eyebrow">Categorias da prova</span>
+        <h2 class="titulo-secao mt-2 mb-2">Escolha a sua <span>categoria</span></h2>
+        <p class="lead mb-4">Escolha a opção que mais combina com o seu perfil e objetivo na corrida.</p>
+        <div class="d-grid gap-4" id="categorias"></div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <span class="eyebrow">Percurso</span>
+        <h2 class="titulo-secao mt-2 mb-4">5 km no <span>Lago Municipal</span></h2>
+        <div class="percurso">
+          <!-- IMAGEM: percurso.jpg — 1600 x 1000 px (mapa do percurso). Futuro: visualização 3D. -->
+          <img src="/img/percurso.jpg" alt="Mapa do percurso da corrida" loading="lazy" width="1600" height="1000">
+          <span class="badge text-bg-light selo"><i class="bi bi-badge-3d"></i> Visualização 3D em breve</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao-escura">
+      <div class="container">
+        <span class="eyebrow">Curiosidades</span>
+        <h2 class="titulo-secao mt-2 mb-4 text-white">Quem vai correr</h2>
+        <div class="row g-3" id="estatisticas">
+          <div class="col-12 text-center opacity-75">Carregando…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/src/js/pages/evento.js"></script>
+</body>
+</html>

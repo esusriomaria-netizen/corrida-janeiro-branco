@@ -1,0 +1,8 @@
+# Quebras de linha padronizadas (LF) em todos os arquivos de texto
+* text=auto eol=lf
+
+# Arquivos binários: nunca converter
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary

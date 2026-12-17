@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3ª Corrida Janeiro Branco · Inscrições</title>
+  <meta name="description" content="Inscreva-se na 3ª Corrida Janeiro Branco — 24/01/2027, 5 km no Lago Municipal.">
+  <meta property="og:title" content="3ª Corrida Janeiro Branco">
+  <meta property="og:description" content="24/01/2027 · 06:00 · Lago Municipal · 5 km. Inscrições de 04 a 20/01/2027.">
+  <meta property="og:image" content="/img/og-image.jpg">
+  <meta name="theme-color" content="#0b1f4b">
+  <link rel="icon" type="image/png" href="/img/logo-sm.png">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container position-relative">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6 text-center text-lg-start">
+            <span class="eyebrow mb-3">24 de janeiro de 2027 · Lago Municipal</span>
+            <div class="my-3">
+              <img src="/img/logo.png" class="hero-logo" alt="3ª Corrida Janeiro Branco" width="420" height="465">
+            </div>
+            <div id="status" class="mb-4" style="min-height: 2rem"></div>
+            <div class="d-grid gap-3 hero-actions">
+              <a href="/inscricao" class="btn btn-primary btn-cta"><i class="bi bi-pencil-square"></i>Inscrever-se</a>
+              <a href="/consulta" class="btn btn-dark btn-cta"><i class="bi bi-search"></i>Consultar inscrição</a>
+              <a href="/evento" class="btn btn-outline-primary btn-cta"><i class="bi bi-info-circle"></i>Informações do evento</a>
+            </div>
+          </div>
+          <div class="col-lg-6 d-none d-lg-block">
+            <div class="hero-photo">
+              <!-- IMAGEM: hero.jpg — 1200 x 1500 px (vertical 4:5) -->
+              <img src="/img/hero.jpg" alt="Corredores na edição anterior da Corrida Janeiro Branco" width="1200" height="1500">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="faixa" aria-hidden="true">
+      <div class="faixa-trilho" id="faixa"></div>
+    </div>
+
+    <section class="secao">
+      <div class="container">
+        <div class="row g-3" id="info-rapida"></div>
+      </div>
+    </section>
+
+    <section class="secao secao-clara">
+      <div class="container">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-6">
+            <!-- IMAGEM: janeiro-branco.jpg — 1600 x 900 px (16:9) -->
+            <img src="/img/janeiro-branco.jpg" class="img-fluid rounded-3 shadow" alt="Campanha Janeiro Branco" width="1600" height="900" loading="lazy">
+          </div>
+          <div class="col-lg-6">
+            <span class="eyebrow">Janeiro Branco</span>
+            <h2 class="titulo-secao my-2">Corra pela <span>saúde mental</span></h2>
+            <p class="lead">Janeiro é o mês de conscientização sobre a saúde mental. A corrida é um convite para cuidar
+              do corpo e da mente, em comunidade, no início do ano.</p>
+            <a href="/evento" class="btn btn-outline-primary">Saiba mais sobre o evento</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao-escura">
+      <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+          <div>
+            <span class="eyebrow">Escolha a sua</span>
+            <h2 class="titulo-secao mb-0 text-white">Categorias</h2>
+          </div>
+          <a href="/categorias" class="btn btn-outline-light">Ver detalhes de cada categoria <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3" id="categorias"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script type="module" src="/src/js/pages/home.js"></script>
+</body>
+</html>

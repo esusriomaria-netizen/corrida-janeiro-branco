@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administração · 3ª Corrida Janeiro Branco</title>
+  <meta name="theme-color" content="#0b1f4b">
+  <link rel="icon" type="image/png" href="/img/logo-sm.png">
+</head>
+<body class="bg-light">
+  <main>
+    <!-- Login -->
+    <section id="tela-login" class="container py-5 d-none">
+      <div class="row justify-content-center">
+        <div class="col-sm-9 col-md-6 col-lg-4">
+          <div class="cartao-form text-center">
+            <img src="/img/logo-sm.png" alt="" width="110" height="122">
+            <h1 class="fs-2 mt-3">Administração</h1>
+            <form id="form-login" class="text-start mt-3" novalidate>
+              <label for="usuario" class="form-label">Usuário</label>
+              <input id="usuario" class="form-control form-control-lg mb-3" autocomplete="username" required>
+              <label for="senha" class="form-label">Senha</label>
+              <input id="senha" type="password" class="form-control form-control-lg mb-3" autocomplete="current-password" required>
+              <div id="alerta-login"></div>
+              <button class="btn btn-primary btn-lg w-100" id="btn-entrar" type="submit">Entrar</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel -->
+    <section id="tela-painel" class="d-none">
+      <nav class="navbar bg-white border-bottom sticky-top">
+        <div class="container-fluid px-3 px-lg-4">
+          <span class="navbar-brand d-flex align-items-center gap-2">
+            <img src="/img/logo-sm.png" alt="" width="34" height="38">
+            <span class="fw-bold" style="font-family:'Barlow Condensed';text-transform:uppercase">Painel · Inscrições</span>
+          </span>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" id="btn-atualizar" title="Atualizar"><i class="bi bi-arrow-clockwise"></i><span class="d-none d-sm-inline"> Atualizar</span></button>
+            <button class="btn btn-outline-secondary btn-sm" id="btn-sair"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> Sair</span></button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="container-fluid px-3 px-lg-4 py-4">
+        <div id="alerta-painel"></div>
+        <div class="row g-3 adm-resumo mb-3" id="resumo"></div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-lg-5 d-flex flex-column gap-3">
+            <div class="info-card h-auto d-flex align-items-center justify-content-between gap-3">
+              <div>
+                <div class="rotulo">Campo de camiseta na inscrição</div>
+                <div class="small text-secondary mt-1" id="camiseta-estado">Carregando…</div>
+              </div>
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="camiseta-ativa" style="width:3.2rem;height:1.7rem;cursor:pointer" disabled>
+                <label class="visually-hidden" for="camiseta-ativa">Ativar campo de camiseta</label>
+              </div>
+            </div>
+            <form id="form-limite" class="info-card h-auto" novalidate>
+              <label for="limite-camisetas" class="rotulo d-block mb-2">Quantidade de inscrições que ganham camiseta</label>
+              <div class="d-flex gap-2">
+                <input id="limite-camisetas" type="number" inputmode="numeric" min="0" max="5000" step="1" class="form-control form-control-lg" style="max-width: 150px" disabled>
+                <button class="btn btn-primary" id="btn-limite" type="submit" disabled>Salvar</button>
+              </div>
+              <div class="small text-secondary mt-2" id="limite-info"></div>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div class="info-card">
+              <div class="rotulo" id="camisetas-titulo">Camisetas por tamanho</div>
+              <div class="d-flex flex-wrap gap-2 mt-2" id="camisetas-tamanhos"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column flex-lg-row gap-2 mb-3">
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input id="busca" class="form-control" placeholder="Buscar por nome, CPF ou número…" autocomplete="off">
+          </div>
+          <select id="filtro-categoria" class="form-select" style="max-width: 220px">
+            <option value="">Todas as categorias</option>
+          </select>
+          <div class="btn-group">
+            <button class="btn btn-primary text-nowrap" id="btn-pdf-todos"><i class="bi bi-file-earmark-pdf"></i> PDF da relação</button>
+            <button class="btn btn-dark text-nowrap" id="btn-pdf-100"><i class="bi bi-list-ol"></i> 100 primeiros</button>
+          </div>
+        </div>
+
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-aba="todos" type="button">Inscritos <span class="badge text-bg-primary" id="qtd-todos">0</span></button></li>
+          <li class="nav-item"><button class="nav-link" data-aba="fora" type="button">Fora da faixa <span class="badge text-bg-danger" id="qtd-fora">0</span></button></li>
+        </ul>
+        <div class="bg-white border border-top-0 rounded-bottom">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 adm-tabela">
+              <thead class="table-light">
+                <tr>
+                  <th>Nº</th><th>Nome</th><th>Categoria</th><th>Sexo</th><th>Idade</th><th>CPF</th><th>Celular</th><th>Camiseta</th><th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabela"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detalhes -->
+  <div class="modal fade" id="modal-detalhe" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-3" id="detalhe-titulo"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body" id="detalhe-corpo"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-danger me-auto" id="detalhe-excluir"><i class="bi bi-trash"></i> Excluir</button>
+          <button class="btn btn-primary" id="detalhe-pdf"><i class="bi bi-printer"></i> Comprovante</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmar exclusão -->
+  <div class="modal fade" id="modal-excluir" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title fs-4">Excluir inscrição?</h2></div>
+        <div class="modal-body">
+          <p id="excluir-texto"></p>
+          <p class="text-danger small mb-0">Esta ação não pode ser desfeita. O número não será reutilizado.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-danger" id="btn-excluir-confirmar">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/js/pages/adm.js"></script>
+</body>
+</html>
