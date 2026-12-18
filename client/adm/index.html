@@ -80,7 +80,17 @@
                   <label class="visually-hidden" for="modo-teste">Ligar modo teste</label>
                 </div>
               </div>
-              <button type="button" class="btn btn-outline-danger btn-sm mt-3 d-none" id="btn-zerar"><i class="bi bi-trash"></i> Zerar inscrições de teste</button>
+              <div class="d-none border-top mt-3 pt-3" id="acoes-teste">
+                <form id="form-simular" novalidate>
+                  <label for="simular-quantidade" class="rotulo d-block mb-2">Simular inscrições</label>
+                  <div class="d-flex gap-2">
+                    <input id="simular-quantidade" type="number" inputmode="numeric" min="1" max="200" step="1" value="20" class="form-control" style="max-width: 100px">
+                    <button class="btn btn-outline-primary text-nowrap" id="btn-simular" type="submit"><i class="bi bi-people"></i> Simular</button>
+                  </div>
+                  <div class="small text-secondary mt-2">Cria pessoas fictícias, com “(teste)” no nome. As 2 primeiras ficam fora da faixa de idade, para conferir aquela aba.</div>
+                </form>
+                <button type="button" class="btn btn-outline-danger btn-sm mt-3" id="btn-zerar"><i class="bi bi-trash"></i> Zerar inscrições de teste</button>
+              </div>
             </div>
           </div>
           <div class="col-lg-7">

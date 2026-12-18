@@ -1,7 +1,7 @@
 import Modal from 'bootstrap/js/dist/modal';
 import { alerta, esc } from '../common.js';
 import {
-  aoMudarLogin, entrar, sair, prepararBanco, listarInscricoes, salvarConfig, excluirInscricao, zerarTestes,
+  aoMudarLogin, entrar, sair, prepararBanco, listarInscricoes, salvarConfig, excluirInscricao, zerarTestes, simularInscricoes,
 } from '../dados-adm.js';
 import { lerConfig } from '../dados.js';
 const pdf = () => import('../pdf.js');
@@ -57,7 +57,7 @@ $('btn-sair').addEventListener('click', () => {
 function mostrarConfig({ camisetaAtiva, limiteCamisetas: limite, modoTeste }) {
   $('modo-teste').checked = modoTeste;
   $('modo-teste').disabled = false;
-  $('btn-zerar').classList.toggle('d-none', !modoTeste);
+  $('acoes-teste').classList.toggle('d-none', !modoTeste);
   $('teste-estado').innerHTML = modoTeste
     ? '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill"></i> Ligado:</span> qualquer pessoa consegue se inscrever fora do período. Desligue antes da abertura.'
     : '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Desligado:</span> inscrições só no período oficial.';
@@ -109,6 +109,32 @@ for (const [id, campo] of [['camiseta-ativa', 'camisetaAtiva'], ['modo-teste', '
     }
   });
 }
+
+// ---------- Simular inscrições ----------
+
+$('form-simular').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const quantidade = Number($('simular-quantidade').value);
+  if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 200) {
+    alerta($('alerta-painel'), 'Informe de 1 a 200 inscrições para simular.');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const btn = $('btn-simular');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Criando…';
+  try {
+    await simularInscricoes(quantidade);
+    await carregar();
+    alerta($('alerta-painel'), `${quantidade} ${quantidade === 1 ? 'inscrição fictícia criada' : 'inscrições fictícias criadas'}.`, 'success');
+  } catch (err) {
+    alerta($('alerta-painel'), err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-people"></i> Simular';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
 
 // ---------- Zerar testes ----------
 

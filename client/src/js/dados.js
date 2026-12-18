@@ -89,7 +89,7 @@ export function lerInscricao(snap) {
 
 const anonimoDe = (d) => ({ sexo: d.sexo, categoria: d.categoria, idade: idadeEm(d.nascimento) });
 
-function proximoNumero(ultimo) {
+export function proximoNumero(ultimo) {
   let n = ultimo + 1;
   while (NUMEROS_PULADOS.includes(n)) n++;
   return n;
@@ -129,7 +129,11 @@ async function gravarNova(tx, dados) {
   const contador = await tx.get(refs.contador());
   if (!contador.exists()) throw new ErroApi('As inscrições ainda não foram configuradas. Avise a organização.', 503);
 
-  const numeroInt = proximoNumero(contador.data().ultimo);
+  gravarComNumero(tx, dados, proximoNumero(contador.data().ultimo));
+}
+
+// Grava a inscrição, o contador e os registros auxiliares
+export function gravarComNumero(tx, dados, numeroInt) {
   const token = doc(collection(db, 'recibos')).id;
   tx.update(refs.contador(), { ultimo: numeroInt, token });
   tx.set(refs.recibo(token), { cpf: dados.cpf });

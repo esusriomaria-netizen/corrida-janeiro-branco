@@ -1,8 +1,9 @@
 // Acesso ao banco pela área /adm (exige login no Firebase Authentication).
 import { getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { collection, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore/lite';
+import { collection, getDoc, getDocs, runTransaction, setDoc, writeBatch } from 'firebase/firestore/lite';
 import { app, db, EMULADOR } from './firebase.js';
-import { CONFIG_PADRAO, ErroApi, lerConfig, lerInscricao, refs, traduzirErro } from './dados.js';
+import { CONFIG_PADRAO, ErroApi, gravarComNumero, lerConfig, lerInscricao, proximoNumero, refs, traduzirErro } from './dados.js';
+import { gerarPessoas } from './simulacao.js';
 import { idadeEm, problemaFaixa } from '../../../shared/validators.js';
 
 const auth = getAuth(app);
@@ -65,6 +66,20 @@ export const excluirInscricao = seguro(async (inscricao) => {
   const lote = writeBatch(db);
   apagar(lote, inscricao);
   await lote.commit();
+});
+
+// Cria inscrições fictícias, em grupos de até 50. As 2 primeiras ficam fora da faixa de idade. Só no modo teste.
+export const simularInscricoes = seguro(async (quantidade) => {
+  const config = await lerConfig();
+  if (!config.modoTeste) throw new ErroApi('Só é possível simular com o modo teste ligado.', 403);
+  const usados = new Set((await listarInscricoes()).flatMap((i) => [i.cpf, i.responsavelCpf].filter(Boolean)));
+  const pessoas = gerarPessoas(quantidade, usados, { comCamiseta: config.camisetaAtiva, foraDaFaixa: true });
+  for (let k = 0; k < pessoas.length; k += 50) {
+    await runTransaction(db, async (tx) => {
+      let numero = (await tx.get(refs.contador())).data().ultimo;
+      for (const pessoa of pessoas.slice(k, k + 50)) gravarComNumero(tx, pessoa, (numero = proximoNumero(numero)));
+    });
+  }
 });
 
 // Apaga TODAS as inscrições e volta o contador para 001. Só no modo teste.
