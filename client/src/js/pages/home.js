@@ -1,4 +1,6 @@
-import { obterStatus, htmlStatus, esc } from '../common.js';
+import { htmlStatus, esc } from '../common.js';
+import { obterStatus } from '../dados.js';
+import { url } from '../url.js';
 import { EVENTO, CATEGORIAS } from '../../../../shared/config.js';
 import { descreverFaixa } from '../../../../shared/validators.js';
 
@@ -36,8 +38,8 @@ document.getElementById('info-rapida').innerHTML = cards
 document.getElementById('categorias').innerHTML = CATEGORIAS.map(
   (c) => `
   <div class="col-6 col-lg-3">
-    <a href="/categorias#${c.id.toLowerCase()}" class="categoria-card d-block text-white">
-      <img src="${c.imagem}" alt="Categoria ${esc(c.nome)}" loading="lazy" width="800" height="600">
+    <a href="${url('/categorias')}#${c.id.toLowerCase()}" class="categoria-card d-block text-white">
+      <img src="${url(c.imagem)}" alt="Categoria ${esc(c.nome)}" loading="lazy" width="800" height="600">
       <div class="conteudo">
         <h3>${esc(c.nome)}</h3>
         <div class="publico">${esc(descreverFaixa(c))}</div>

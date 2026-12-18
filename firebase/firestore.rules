@@ -1,0 +1,168 @@
+rules_version = '2';
+
+// REGRAS DE SEGURANÇA DO BANCO (Firestore)
+// Este arquivo é o modelo. Rode `npm run regras` para gerar firebase/publicar.rules
+// já com o e-mail do administrador, e cole o conteúdo no console do Firebase.
+//
+// Coleções:
+//   config/geral              configurações do /adm (leitura pública)
+//   config/contador           último número distribuído (leitura pública)
+//   inscricoes/{cpf}          dados do inscrito: só abre quem souber o CPF; listar, só o admin
+//   responsaveis/{cpf}/criancas/{cpfDaCrianca}   permite o responsável achar as inscrições Kids
+//   recibos/{token}           liga o número à inscrição (privado)
+//   anonimos/{token}          sexo, categoria e idade, sem identificação (para as curiosidades)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function admin() {
+      return request.auth != null && request.auth.token.email == '__EMAIL_DO_ADMIN__';
+    }
+
+    function conf() {
+      return get(/databases/$(database)/documents/config/geral).data;
+    }
+
+    // 04/01/2027 00:00 até 20/01/2027 23:59 no horário de Brasília (UTC-3), ou modo teste ligado
+    function aberto() {
+      return conf().modoTeste == true
+        || (request.time >= timestamp.date(2027, 1, 4) + duration.value(3, 'h')
+            && request.time < timestamp.date(2027, 1, 21) + duration.value(3, 'h'));
+    }
+
+    // Números 13 e 22 não são distribuídos
+    function proximo(n) {
+      return (n + 1) in [13, 22] ? n + 2 : n + 1;
+    }
+
+    // Idade completa no dia da corrida (24/01/2027)
+    function idade(nascimento) {
+      let p = nascimento.split('-');
+      return 2027 - int(p[0]) - ((int(p[1]) > 1 || int(p[2]) > 24) ? 1 : 0);
+    }
+
+    function idadeValida(categoria, anos) {
+      return anos >= 0 && anos <= 110 && (
+        (categoria == 'KIDS' && anos <= 12)
+        || (categoria == 'MASTER' && anos >= 40)
+        || (categoria in ['LIVRE', 'ELITE'] && anos >= 13));
+    }
+
+    function nomeValido(n) {
+      return n is string && n.size() >= 5 && n.size() <= 120 && n.matches('.+ .+');
+    }
+
+    function cpfValido(c) {
+      return c is string && c.matches('[0-9]{11}');
+    }
+
+    function responsavelValido(d) {
+      return d.categoria == 'KIDS'
+        ? (nomeValido(d.responsavelNome) && cpfValido(d.responsavelCpf) && d.responsavelCpf != d.cpf
+           && existsAfter(/databases/$(database)/documents/responsaveis/$(d.responsavelCpf)/criancas/$(d.cpf)))
+        : !d.keys().hasAny(['responsavelNome', 'responsavelCpf']);
+    }
+
+    // Campo ligado: tamanho obrigatório. Desligado: mantém o que já estava salvo.
+    function camisetaValida(d, anterior) {
+      return conf().camisetaAtiva == true
+        ? d.get('camiseta', '') in ['Infantil 2', 'Infantil 4', 'Infantil 6', 'Infantil 8', 'Infantil 10',
+                                    'Infantil 12', 'Infantil 14', 'PP', 'P', 'M', 'G', 'GG', 'XG']
+        : d.get('camiseta', '') == anterior;
+    }
+
+    function dadosValidos(d) {
+      return d.keys().hasOnly(['categoria', 'nome', 'cpf', 'celular', 'nascimento', 'sexo', 'camiseta',
+                               'responsavelNome', 'responsavelCpf', 'numeroInt', 'token', 'criadoEm', 'atualizadoEm'])
+        && nomeValido(d.nome)
+        && cpfValido(d.cpf)
+        && d.celular is string && d.celular.matches('[1-9]{2}9[0-9]{8}')
+        && d.sexo in ['F', 'M']
+        && d.nascimento is string && d.nascimento.matches('[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')
+        && idadeValida(d.categoria, idade(d.nascimento))
+        && d.atualizadoEm == request.time
+        && responsavelValido(d);
+    }
+
+    function anonimoConfere(a, d) {
+      return a.sexo == d.sexo && a.categoria == d.categoria && a.idade == idade(d.nascimento);
+    }
+
+    match /config/geral {
+      allow get: if true;
+      allow write: if admin();
+    }
+
+    match /config/contador {
+      allow get: if true;
+      allow write: if admin();
+      // Só avança de um em um, e sempre junto com a criação da inscrição que usa o número
+      allow update: if aberto()
+        && request.resource.data.keys().hasOnly(['ultimo', 'token'])
+        && request.resource.data.ultimo == proximo(resource.data.ultimo)
+        && request.resource.data.token.matches('[A-Za-z0-9]{20}')
+        && !exists(/databases/$(database)/documents/recibos/$(request.resource.data.token))
+        && inscricaoDoToken(request.resource.data.token).numeroInt == request.resource.data.ultimo;
+    }
+
+    function inscricaoDoToken(token) {
+      let cpf = getAfter(/databases/$(database)/documents/recibos/$(token)).data.cpf;
+      return getAfter(/databases/$(database)/documents/inscricoes/$(cpf)).data;
+    }
+
+    match /inscricoes/{cpf} {
+      allow get: if true;              // precisa saber o CPF exato
+      allow list, write: if admin();
+
+      allow create: if aberto()
+        && request.resource.data.cpf == cpf
+        && dadosValidos(request.resource.data)
+        && camisetaValida(request.resource.data, '')
+        && request.resource.data.criadoEm == request.time
+        && numeroNovo(request.resource.data)
+        && anonimoConfere(getAfter(/databases/$(database)/documents/anonimos/$(request.resource.data.token)).data, request.resource.data);
+
+      // Edição: número, CPF e data de criação nunca mudam
+      allow update: if aberto()
+        && request.resource.data.cpf == resource.data.cpf
+        && request.resource.data.numeroInt == resource.data.numeroInt
+        && request.resource.data.token == resource.data.token
+        && request.resource.data.criadoEm == resource.data.criadoEm
+        && dadosValidos(request.resource.data)
+        && camisetaValida(request.resource.data, resource.data.get('camiseta', ''))
+        && anonimoConfere(getAfter(/databases/$(database)/documents/anonimos/$(resource.data.token)).data, request.resource.data);
+    }
+
+    function numeroNovo(d) {
+      let antes = get(/databases/$(database)/documents/config/contador).data;
+      let depois = getAfter(/databases/$(database)/documents/config/contador).data;
+      return depois.ultimo != antes.ultimo
+        && d.numeroInt == depois.ultimo
+        && d.token == depois.token
+        && getAfter(/databases/$(database)/documents/recibos/$(d.token)).data.cpf == d.cpf;
+    }
+
+    match /recibos/{token} {
+      allow read, write: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['cpf'])
+        && getAfter(/databases/$(database)/documents/inscricoes/$(request.resource.data.cpf)).data.token == token;
+    }
+
+    match /anonimos/{token} {
+      allow read: if true;
+      allow write: if admin();
+      allow create, update: if request.resource.data.keys().hasOnly(['sexo', 'categoria', 'idade'])
+        && anonimoConfere(request.resource.data, inscricaoDoToken(token));
+    }
+
+    match /responsaveis/{responsavel}/criancas/{cpf} {
+      allow read: if true;             // precisa saber o CPF do responsável
+      allow write: if admin();
+      allow create, update: if request.resource.data.keys().size() == 0
+        && getAfter(/databases/$(database)/documents/inscricoes/$(cpf)).data.get('responsavelCpf', '') == responsavel;
+      // Trocou o responsável na edição: o vínculo antigo pode sair
+      allow delete: if exists(/databases/$(database)/documents/inscricoes/$(cpf))
+        && getAfter(/databases/$(database)/documents/inscricoes/$(cpf)).data.get('responsavelCpf', '') != responsavel;
+    }
+  }
+}

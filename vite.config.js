@@ -7,8 +7,12 @@ const raiz = fileURLToPath(new URL('.', import.meta.url));
 // Páginas do site (cada uma é uma pasta com index.html dentro de /client)
 const PAGINAS = ['inscricao', 'consulta', 'evento', 'categorias', 'adm'];
 
-export default defineConfig({
+// Endereço do site publicado: https://esusriomaria-netizen.github.io/corrida-janeiro-branco/
+const BASE_PUBLICADA = '/corrida-janeiro-branco/';
+
+export default defineConfig(({ command, isPreview }) => ({
   root: 'client',
+  base: command === 'build' || isPreview ? BASE_PUBLICADA : '/',
   publicDir: 'public',
   build: {
     outDir: '../dist',
@@ -23,12 +27,14 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true, // libera acesso pelo IP da rede (testar no celular no mesmo Wi-Fi)
-    proxy: { '/api': 'http://localhost:3001' },
-  },
-  preview: {
-    proxy: { '/api': 'http://localhost:3001' },
   },
   plugins: [
+    {
+      // Põe o endereço base nos links entre páginas (<a href="/evento">)
+      name: 'links-com-base',
+      apply: 'build',
+      transformIndexHtml: (html) => html.replace(/(<a\s[^>]*href=")\/([a-z]*)"/g, (_, inicio, pagina) => `${inicio}${BASE_PUBLICADA}${pagina && `${pagina}/`}"`),
+    },
     {
       // Permite acessar /adm, /evento etc. sem a barra no final durante o desenvolvimento
       name: 'urls-limpas',
@@ -51,4 +57,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -1,6 +1,7 @@
 // Geração de PDFs no navegador (nada é salvo no servidor).
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import { url } from './url.js';
 import { EVENTO, NUMEROS_PULADOS, categoriaPorId, ganhaCamiseta, TODOS_TAMANHOS, LIMITE_CAMISETAS_PADRAO, numeroDaPessoa } from '../../../shared/config.js';
 import { formatarCPF, formatarCelular, formatarData, formatarNumero } from '../../../shared/validators.js';
 
@@ -11,7 +12,7 @@ const CINZA = [91, 107, 134];
 let logoCache;
 async function logo() {
   if (!logoCache) {
-    const blob = await (await fetch('/img/logo-sm.png')).blob();
+    const blob = await (await fetch(url('/img/logo-sm.png'))).blob();
     logoCache = await new Promise((ok, falha) => {
       const r = new FileReader();
       r.onload = () => ok(r.result);

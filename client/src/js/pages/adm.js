@@ -1,5 +1,9 @@
 import Modal from 'bootstrap/js/dist/modal';
-import { api, alerta, esc } from '../common.js';
+import { alerta, esc } from '../common.js';
+import {
+  aoMudarLogin, entrar, sair, prepararBanco, listarInscricoes, salvarConfig, excluirInscricao, zerarTestes,
+} from '../dados-adm.js';
+import { lerConfig } from '../dados.js';
 const pdf = () => import('../pdf.js');
 const gerarComprovante = async (insc) => (await pdf()).gerarComprovante(insc);
 const gerarRelacao = async (lista, opcoes) => (await pdf()).gerarRelacao(lista, opcoes);
@@ -9,37 +13,22 @@ import {
 import { formatarCPF, formatarCelular, formatarData, somenteDigitos } from '../../../../shared/validators.js';
 
 const $ = (id) => document.getElementById(id);
-const CHAVE = 'admToken';
 const modalDetalhe = new Modal($('modal-detalhe'));
 const modalExcluir = new Modal($('modal-excluir'));
+const modalZerar = new Modal($('modal-zerar'));
 
 let inscricoes = [];
 let aba = 'todos';
 let selecionada = null;
-let limiteCamisetas = LIMITE_CAMISETAS_PADRAO; // vem da configuração salva no servidor
+let limiteCamisetas = LIMITE_CAMISETAS_PADRAO; // vem da configuração salva no banco
 const temCamiseta = (i) => ganhaCamiseta(i, limiteCamisetas);
 const num3 = (n) => String(n).padStart(3, '0');
 
 $('filtro-categoria').insertAdjacentHTML('beforeend', CATEGORIAS.map((c) => `<option value="${c.id}">${esc(c.nome)}</option>`).join(''));
 
-const token = () => localStorage.getItem(CHAVE);
-
 function mostrar(tela) {
   $('tela-login').classList.toggle('d-none', tela !== 'login');
   $('tela-painel').classList.toggle('d-none', tela !== 'painel');
-}
-
-async function chamar(caminho, opcoes = {}) {
-  try {
-    return await api(caminho, { ...opcoes, token: token() });
-  } catch (e) {
-    if (e.status === 401) {
-      localStorage.removeItem(CHAVE);
-      mostrar('login');
-      alerta($('alerta-login'), e.message, 'warning');
-    }
-    throw e;
-  }
 }
 
 // ---------- Login ----------
@@ -49,11 +38,9 @@ $('form-login').addEventListener('submit', async (e) => {
   const btn = $('btn-entrar');
   btn.disabled = true;
   try {
-    const { token: t } = await api('/adm/login', { metodo: 'POST', corpo: { usuario: $('usuario').value, senha: $('senha').value } });
-    localStorage.setItem(CHAVE, t);
+    await entrar($('usuario').value, $('senha').value);
     $('senha').value = '';
     alerta($('alerta-login'), '');
-    await carregar();
   } catch (err) {
     alerta($('alerta-login'), err.message);
   } finally {
@@ -62,14 +49,18 @@ $('form-login').addEventListener('submit', async (e) => {
 });
 
 $('btn-sair').addEventListener('click', () => {
-  localStorage.removeItem(CHAVE);
-  inscricoes = [];
-  mostrar('login');
+  sair();
 });
 
 // ---------- Camiseta: liga/desliga e quantidade ----------
 
-function mostrarConfig({ camisetaAtiva, limiteCamisetas: limite }) {
+function mostrarConfig({ camisetaAtiva, limiteCamisetas: limite, modoTeste }) {
+  $('modo-teste').checked = modoTeste;
+  $('modo-teste').disabled = false;
+  $('btn-zerar').classList.toggle('d-none', !modoTeste);
+  $('teste-estado').innerHTML = modoTeste
+    ? '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill"></i> Ligado:</span> qualquer pessoa consegue se inscrever fora do período. Desligue antes da abertura.'
+    : '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> Desligado:</span> inscrições só no período oficial.';
   limiteCamisetas = limite;
   $('limite-camisetas').value = limite;
   $('limite-camisetas').disabled = false;
@@ -95,7 +86,7 @@ $('form-limite').addEventListener('submit', async (e) => {
   }
   $('btn-limite').disabled = true;
   try {
-    mostrarConfig(await chamar('/adm/config', { metodo: 'PUT', corpo: { limiteCamisetas: valor } }));
+    mostrarConfig(await salvarConfig({ limiteCamisetas: valor }));
     alerta($('alerta-painel'), `Quantidade de camisetas salva: ${valor}. O aviso do formulário já mostra o novo número.`, 'success');
   } catch (err) {
     alerta($('alerta-painel'), err.message);
@@ -104,27 +95,58 @@ $('form-limite').addEventListener('submit', async (e) => {
   }
 });
 
-$('camiseta-ativa').addEventListener('change', async (e) => {
-  const chave = e.target;
-  chave.disabled = true;
+// Chaves liga/desliga: camiseta e modo teste
+for (const [id, campo] of [['camiseta-ativa', 'camisetaAtiva'], ['modo-teste', 'modoTeste']]) {
+  $(id).addEventListener('change', async (e) => {
+    const chave = e.target;
+    chave.disabled = true;
+    try {
+      mostrarConfig(await salvarConfig({ [campo]: chave.checked }));
+    } catch (err) {
+      chave.checked = !chave.checked;
+      chave.disabled = false;
+      alerta($('alerta-painel'), err.message);
+    }
+  });
+}
+
+// ---------- Zerar testes ----------
+
+$('btn-zerar').addEventListener('click', () => {
+  $('zerar-quantidade').textContent = inscricoes.length;
+  $('zerar-confirma').value = '';
+  $('btn-zerar-confirmar').disabled = true;
+  modalZerar.show();
+});
+$('zerar-confirma').addEventListener('input', (e) => ($('btn-zerar-confirmar').disabled = e.target.value.trim().toUpperCase() !== 'ZERAR'));
+$('btn-zerar-confirmar').addEventListener('click', async () => {
+  $('btn-zerar-confirmar').disabled = true;
   try {
-    mostrarConfig(await chamar('/adm/config', { metodo: 'PUT', corpo: { camisetaAtiva: chave.checked } }));
+    await zerarTestes();
+    await carregar();
+    alerta($('alerta-painel'), 'Inscrições apagadas. A próxima será a nº 001.', 'success');
   } catch (err) {
-    chave.checked = !chave.checked;
-    chave.disabled = false;
     alerta($('alerta-painel'), err.message);
+  } finally {
+    modalZerar.hide();
   }
 });
 
 async function carregar() {
   try {
-    chamar('/adm/config').then(mostrarConfig).catch(() => {});
-    inscricoes = await chamar('/adm/inscricoes');
+    await prepararBanco();
+    const [config, lista] = await Promise.all([lerConfig(), listarInscricoes()]);
+    inscricoes = lista;
+    mostrarConfig(config);
     mostrar('painel');
     alerta($('alerta-painel'), '');
     renderizar();
   } catch (e) {
-    if (e.status !== 401) {
+    if (e.status === 403) {
+      // conta sem permissão de administrador (ou regras ainda não publicadas)
+      await sair();
+      alerta($('alerta-login'), 'Esta conta não tem acesso à administração. Confira o e-mail e se as regras foram publicadas no Firebase.');
+    } else {
       mostrar('painel');
       alerta($('alerta-painel'), e.message);
     }
@@ -242,7 +264,7 @@ $('btn-excluir-confirmar').addEventListener('click', async () => {
   const btn = $('btn-excluir-confirmar');
   btn.disabled = true;
   try {
-    await chamar(`/adm/inscricoes/${encodeURIComponent(selecionada.numero)}`, { metodo: 'DELETE' });
+    await excluirInscricao(selecionada);
     modalExcluir.hide();
     alerta($('alerta-painel'), `Inscrição Nº ${selecionada.numero} excluída.`, 'success');
     inscricoes = inscricoes.filter((i) => i.numero !== selecionada.numero);
@@ -269,5 +291,10 @@ $('btn-pdf-todos').addEventListener('click', () => gerarRelacao(filtradas(), { l
 $('btn-pdf-100').addEventListener('click', () => gerarRelacao(inscricoes, { limite: ULTIMO_NUMERO_100_PRIMEIROS, titulo: '100 primeiros', limiteCamisetas }));
 
 // ---------- Início ----------
-if (token()) carregar();
-else mostrar('login');
+aoMudarLogin((usuario) => {
+  if (usuario) carregar();
+  else {
+    inscricoes = [];
+    mostrar('login');
+  }
+});

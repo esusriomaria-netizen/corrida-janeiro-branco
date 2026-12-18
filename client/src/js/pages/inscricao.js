@@ -1,5 +1,7 @@
 import Modal from 'bootstrap/js/dist/modal';
-import { api, alerta, esc, mascaraCPF, mascaraCelular, obterStatus } from '../common.js';
+import { alerta, esc, mascaraCPF, mascaraCelular } from '../common.js';
+import { obterStatus, criarInscricao, editarInscricao, consultarPorCpf } from '../dados.js';
+import { url } from '../url.js';
 // biblioteca de PDF é carregada só quando precisa (página abre mais rápido no celular)
 const gerarComprovante = async (insc) => (await import('../pdf.js')).gerarComprovante(insc);
 import {
@@ -36,7 +38,7 @@ let camisetaAtiva = false; // vem do servidor (ligado/desligado no /adm)
 const camposVisiveis = () => [...ORDEM[modoAtual()], ...(camisetaAtiva ? ['camiseta'] : [])];
 
 const tocados = new Set();
-let edicao = null; // { numero, cpfConsulta }
+let edicao = null; // { numero, cpfConsulta, cpf }
 let errosServidor = {};
 let ultimaInscricao = null;
 
@@ -171,13 +173,13 @@ $('btn-confirmar').addEventListener('click', async () => {
   btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Enviando…';
   try {
     if (edicao) {
-      await api(`/inscricoes/${edicao.numero}`, { metodo: 'PUT', corpo: { ...dados, cpfConsulta: edicao.cpfConsulta } });
+      await editarInscricao(edicao.cpf, dados);
       sessionStorage.removeItem('editarInscricao');
       sessionStorage.setItem('consultaCpf', edicao.cpfConsulta);
-      location.href = '/consulta';
+      location.href = url('/consulta');
       return;
     }
-    ultimaInscricao = await api('/inscricoes', { metodo: 'POST', corpo: dados });
+    ultimaInscricao = await criarInscricao(dados);
     modalAviso.hide();
     $('numero').textContent = ultimaInscricao.numero;
     $('nome-sucesso').textContent = ultimaInscricao.nome;
@@ -229,15 +231,20 @@ async function iniciar() {
     try {
       edicao = JSON.parse(pedido);
       sessionStorage.removeItem('editarInscricao'); // usado uma vez só: "Inscrever-se" depois abre vazio
-      const encontradas = await api('/inscricoes/consulta', { metodo: 'POST', corpo: { cpf: edicao.cpfConsulta } });
+      const encontradas = await consultarPorCpf(edicao.cpfConsulta);
       const insc = encontradas.find((i) => i.numero === edicao.numero);
       if (!insc) throw new Error('Inscrição não encontrada.');
+      edicao.cpf = insc.cpf;
       preencher(insc);
     } catch (e) {
       edicao = null;
       sessionStorage.removeItem('editarInscricao');
       alerta($('alerta'), `Não foi possível carregar a inscrição para edição: ${e.message}`);
     }
+  }
+
+  if (status?.emTeste && !edicao) {
+    alerta($('alerta'), 'Site em modo teste: as inscrições feitas agora não valem e serão apagadas.', 'warning');
   }
 
   if (status && !status.abertas) {

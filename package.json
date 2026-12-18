@@ -5,18 +5,13 @@
   "description": "Site de inscrições da 3ª Corrida Janeiro Branco",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "node --watch --env-file-if-exists=.env server/index.js",
-    "dev:web": "vite",
+    "dev": "vite",
     "build": "vite build",
-    "seed": "node scripts/gerar-inscricoes.js",
-    "start":"node --env-file-if-exists=.env server/index.js"
+    "preview": "vite preview",
+    "regras": "node --env-file=.env scripts/gerar-regras.js"
   },
   "engines": {
     "node": ">=22"
-  },
-  "dependencies": {
-    "express": "^5.3.0"
   },
   "devDependencies": {
     "@fontsource/barlow": "^5.3.1",
@@ -24,7 +19,7 @@
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
-    "concurrently": "^10.1.0",
+    "firebase": "^13.5.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "sass": "^1.108.2",

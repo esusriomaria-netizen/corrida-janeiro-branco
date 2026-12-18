@@ -1,4 +1,6 @@
-import { api, alerta, esc, mascaraCPF } from '../common.js';
+import { alerta, esc, mascaraCPF } from '../common.js';
+import { consultarPorCpf } from '../dados.js';
+import { url } from '../url.js';
 const gerarComprovante = async (insc) => (await import('../pdf.js')).gerarComprovante(insc);
 import { categoriaPorId } from '../../../../shared/config.js';
 import { validarCPF, somenteDigitos, formatarCPF, formatarCelular, formatarData } from '../../../../shared/validators.js';
@@ -57,7 +59,7 @@ async function consultar(cpf) {
   const btn = $('btn-consultar');
   btn.disabled = true;
   try {
-    encontradas = await api('/inscricoes/consulta', { metodo: 'POST', corpo: { cpf } });
+    encontradas = await consultarPorCpf(cpf);
     cpfConsultado = somenteDigitos(cpf);
     if (!encontradas.length) {
       alerta($('alerta'), 'Nenhuma inscrição encontrada para este CPF.', 'warning');
@@ -82,7 +84,7 @@ resultados.addEventListener('click', (e) => {
   if (btn.dataset.acao === 'pdf') gerarComprovante(insc);
   if (btn.dataset.acao === 'editar') {
     sessionStorage.setItem('editarInscricao', JSON.stringify({ numero: insc.numero, cpfConsulta: cpfConsultado }));
-    location.href = '/inscricao';
+    location.href = url('/inscricao');
   }
 });
 

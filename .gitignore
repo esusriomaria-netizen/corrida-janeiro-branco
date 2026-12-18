@@ -4,3 +4,6 @@ dist/
 server/data/
 *.log
 .DS_Store
+
+# Regras com o e-mail do administrador (geradas por npm run regras)
+firebase/publicar.rules

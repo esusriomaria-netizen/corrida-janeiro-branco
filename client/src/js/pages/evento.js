@@ -1,4 +1,5 @@
-import { api, esc, obterStatus, htmlStatus } from '../common.js';
+import { esc, htmlStatus } from '../common.js';
+import { obterStatus, obterEstatisticas } from '../dados.js';
 import { htmlCategorias } from '../categorias-html.js';
 import { EVENTO } from '../../../../shared/config.js';
 
@@ -34,7 +35,7 @@ function cartao(numero, legenda) {
   return `<div class="col-6 col-md-4 col-lg-2"><div class="estatistica"><div class="numero">${numero}</div><div class="legenda">${legenda}</div></div></div>`;
 }
 
-api('/estatisticas')
+obterEstatisticas()
   .then((s) => {
     if (!s.total) {
       $('estatisticas').innerHTML = '<div class="col-12 text-center opacity-75">As curiosidades aparecem assim que as primeiras inscrições forem feitas. Seja o primeiro!</div>';

@@ -18,8 +18,8 @@
             <img src="/img/logo-sm.png" alt="" width="110" height="122">
             <h1 class="fs-2 mt-3">Administração</h1>
             <form id="form-login" class="text-start mt-3" novalidate>
-              <label for="usuario" class="form-label">Usuário</label>
-              <input id="usuario" class="form-control form-control-lg mb-3" autocomplete="username" required>
+              <label for="usuario" class="form-label">E-mail</label>
+              <input id="usuario" type="email" class="form-control form-control-lg mb-3" autocomplete="username" required>
               <label for="senha" class="form-label">Senha</label>
               <input id="senha" type="password" class="form-control form-control-lg mb-3" autocomplete="current-password" required>
               <div id="alerta-login"></div>
@@ -69,6 +69,19 @@
               </div>
               <div class="small text-secondary mt-2" id="limite-info"></div>
             </form>
+            <div class="info-card h-auto">
+              <div class="d-flex align-items-center justify-content-between gap-3">
+                <div>
+                  <div class="rotulo">Modo teste</div>
+                  <div class="small text-secondary mt-1" id="teste-estado">Carregando…</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="modo-teste" style="width:3.2rem;height:1.7rem;cursor:pointer" disabled>
+                  <label class="visually-hidden" for="modo-teste">Ligar modo teste</label>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline-danger btn-sm mt-3 d-none" id="btn-zerar"><i class="bi bi-trash"></i> Zerar inscrições de teste</button>
+            </div>
           </div>
           <div class="col-lg-7">
             <div class="info-card">
@@ -141,6 +154,24 @@
         <div class="modal-footer">
           <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
           <button class="btn btn-danger" id="btn-excluir-confirmar">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zerar testes -->
+  <div class="modal fade" id="modal-zerar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title fs-4">Apagar TODAS as inscrições?</h2></div>
+        <div class="modal-body">
+          <p>Serão apagadas <strong id="zerar-quantidade"></strong> inscrições e a numeração volta para o nº 001. <span class="text-danger">Não dá para desfazer.</span></p>
+          <label class="form-label" for="zerar-confirma">Para confirmar, digite <strong>ZERAR</strong>:</label>
+          <input class="form-control" id="zerar-confirma" autocomplete="off">
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-danger" id="btn-zerar-confirmar" disabled>Apagar tudo</button>
         </div>
       </div>
     </div>

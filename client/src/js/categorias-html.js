@@ -2,6 +2,7 @@
 import { CATEGORIAS } from '../../../shared/config.js';
 import { descreverFaixa } from '../../../shared/validators.js';
 import { esc } from './common.js';
+import { url } from './url.js';
 
 export function htmlCategorias() {
   return CATEGORIAS.map(
@@ -10,7 +11,7 @@ export function htmlCategorias() {
       <div class="row g-0">
         <div class="col-md-5 ${i % 2 ? 'order-md-2' : ''}">
           <!-- IMAGEM: ${c.imagem.replace('/img/', '')} — 800 x 600 px (4:3) -->
-          <img src="${c.imagem}" alt="Categoria ${esc(c.nome)}" loading="lazy" width="800" height="600">
+          <img src="${url(c.imagem)}" alt="Categoria ${esc(c.nome)}" loading="lazy" width="800" height="600">
         </div>
         <div class="col-md-7 p-4">
           <span class="faixa-idade">${esc(descreverFaixa(c))}</span>
